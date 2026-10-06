@@ -11,11 +11,10 @@ hostname ASW2
 !
 !
 !
-spanning-tree mode pvst
+spanning-tree mode rapid-pvst
 spanning-tree extend system-id
 !
 interface FastEthernet0/1
- description LINK TO VLAN20-HR
  switchport access vlan 99
  switchport mode access
  shutdown
@@ -36,8 +35,14 @@ interface FastEthernet0/4
  shutdown
 !
 interface FastEthernet0/5
+ description LINK TO VLAN20-HR
  switchport access vlan 20
  switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/6
  switchport access vlan 99
@@ -142,11 +147,21 @@ interface GigabitEthernet0/1
  description LINK TO VLAN30-SERVERS
  switchport access vlan 30
  switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface GigabitEthernet0/2
  description LINK TO VLAN30-SERVERS
  switchport access vlan 30
  switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface Vlan1
  no ip address

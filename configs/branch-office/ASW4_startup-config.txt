@@ -11,7 +11,7 @@ hostname ASW4
 !
 !
 !
-spanning-tree mode pvst
+spanning-tree mode rapid-pvst
 spanning-tree extend system-id
 !
 interface FastEthernet0/1
@@ -38,11 +38,21 @@ interface FastEthernet0/5
  description LINK TO VLAN50-FINANCE
  switchport access vlan 50
  switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/6
  description LINK TO VLAN50-FINANCE
  switchport access vlan 50
  switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/7
  switchport access vlan 99
@@ -92,6 +102,12 @@ interface FastEthernet0/15
  description LINK TO VLAN60-GUESTS
  switchport access vlan 60
  switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/16
  switchport access vlan 99
