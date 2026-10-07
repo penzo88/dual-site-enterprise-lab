@@ -34,17 +34,20 @@ spanning-tree mode pvst
 !
 !
 !
+interface Loopback0
+ ip address 10.1.255.1 255.255.255.255
+!
 interface GigabitEthernet0/0/0
- no ip address
+ description LINK TO DSW1
+ ip address 10.1.250.1 255.255.255.252
  duplex auto
  speed auto
- shutdown
 !
 interface GigabitEthernet0/0/1
- no ip address
+ description LINK TO DSW2
+ ip address 10.1.250.5 255.255.255.252
  duplex auto
  speed auto
- shutdown
 !
 interface GigabitEthernet0/0/2
  no ip address
@@ -53,9 +56,9 @@ interface GigabitEthernet0/0/2
  shutdown
 !
 interface Serial0/1/0
- no ip address
+ description LINK TO ISP
+ ip address 203.0.113.2 255.255.255.252
  clock rate 2000000
- shutdown
 !
 interface Serial0/1/1
  no ip address
@@ -77,10 +80,12 @@ ip flow-export version 9
 !
 !
 line con 0
+ logging synchronous
 !
 line aux 0
 !
 line vty 0 4
+ logging synchronous
  login
 !
 !

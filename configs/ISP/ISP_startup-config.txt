@@ -34,6 +34,9 @@ spanning-tree mode pvst
 !
 !
 !
+interface Loopback0
+ ip address 203.0.113.100 255.255.255.255
+!
 interface GigabitEthernet0/0/0
  no ip address
  duplex auto
@@ -53,14 +56,13 @@ interface GigabitEthernet0/0/2
  shutdown
 !
 interface Serial0/1/0
- no ip address
- clock rate 2000000
- shutdown
+ description LINK TO CR1
+ ip address 203.0.113.1 255.255.255.252
 !
 interface Serial0/1/1
- no ip address
+ description LINK TO CR2
+ ip address 203.0.113.5 255.255.255.252
  clock rate 2000000
- shutdown
 !
 interface Vlan1
  no ip address
@@ -77,10 +79,12 @@ ip flow-export version 9
 !
 !
 line con 0
+ logging synchronous
 !
 line aux 0
 !
 line vty 0 4
+ logging synchronous
  login
 !
 !

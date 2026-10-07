@@ -11,6 +11,8 @@ hostname DSW3
 !
 !
 !
+ip routing
+!
 !
 !
 !
@@ -26,18 +28,21 @@ hostname DSW3
 !
 !
 spanning-tree mode rapid-pvst
-spanning-tree vlan 40,50,60 priority 24576
-spanning-tree vlan 77,88 priority 28672
+spanning-tree vlan 40,50 priority 24576
+spanning-tree vlan 60,77 priority 28672
 !
 !
 !
 !
 !
+!
+interface Loopback0
+ ip address 10.2.255.2 255.255.255.255
 !
 interface Port-channel1
  description PORT-CHANNEL 1 LINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,50,60,77,88
+ switchport trunk allowed vlan 40,50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
@@ -90,7 +95,7 @@ interface FastEthernet0/9
 interface FastEthernet0/10
  description LINK TO ASW3
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,77,88
+ switchport trunk allowed vlan 40,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
@@ -98,7 +103,7 @@ interface FastEthernet0/10
 interface FastEthernet0/11
  description LINK TO ASW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 50,60,77,88
+ switchport trunk allowed vlan 50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
@@ -151,7 +156,7 @@ interface FastEthernet0/20
 interface FastEthernet0/21
  description ETHERCHANNEL LINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,50,60,77,88
+ switchport trunk allowed vlan 40,50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
@@ -160,7 +165,7 @@ interface FastEthernet0/21
 interface FastEthernet0/22
  description ETHERCHANNEL LINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,50,60,77,88
+ switchport trunk allowed vlan 40,50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
@@ -169,7 +174,7 @@ interface FastEthernet0/22
 interface FastEthernet0/23
  description ETHERCHANNEL LINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,50,60,77,88
+ switchport trunk allowed vlan 40,50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
@@ -178,16 +183,17 @@ interface FastEthernet0/23
 interface FastEthernet0/24
  description ETHERCHANNEL LINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,50,60,77,88
+ switchport trunk allowed vlan 40,50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
  channel-group 1 mode active
 !
 interface GigabitEthernet0/1
- switchport access vlan 99
- switchport mode access
- shutdown
+ no switchport
+ ip address 10.2.250.2 255.255.255.252
+ duplex auto
+ speed auto
 !
 interface GigabitEthernet0/2
  switchport access vlan 99
@@ -197,6 +203,34 @@ interface GigabitEthernet0/2
 interface Vlan1
  no ip address
  shutdown
+!
+interface Vlan40
+ mac-address 0060.702b.3801
+ ip address 10.2.40.2 255.255.255.0
+ standby 40 ip 10.2.40.1
+ standby 40 priority 150
+ standby 40 preempt
+!
+interface Vlan50
+ mac-address 0060.702b.3802
+ ip address 10.2.50.2 255.255.255.0
+ standby 50 ip 10.2.50.1
+ standby 50 priority 150
+ standby 50 preempt
+!
+interface Vlan60
+ mac-address 0060.702b.3803
+ ip address 10.2.60.2 255.255.255.0
+ standby 60 ip 10.2.60.1
+ standby 60 priority 90
+ standby 60 preempt
+!
+interface Vlan77
+ mac-address 0060.702b.3804
+ ip address 10.2.77.2 255.255.255.0
+ standby 77 ip 10.2.77.1
+ standby 77 priority 90
+ standby 77 preempt
 !
 ip classless
 !
@@ -210,10 +244,12 @@ ip flow-export version 9
 !
 !
 line con 0
+ logging synchronous
 !
 line aux 0
 !
 line vty 0 4
+ logging synchronous
  login
 !
 !

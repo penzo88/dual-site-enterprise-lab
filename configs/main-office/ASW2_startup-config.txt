@@ -41,6 +41,7 @@ interface FastEthernet0/5
  switchport port-security
  switchport port-security mac-address sticky 
  switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0050.0FEE.4947
  spanning-tree portfast
  spanning-tree bpduguard enable
 !
@@ -67,14 +68,14 @@ interface FastEthernet0/9
 interface FastEthernet0/10
  description UPLINK TO DSW2
  switchport trunk native vlan 88
- switchport trunk allowed vlan 20,30,77,88
+ switchport trunk allowed vlan 20,30,77
  switchport mode trunk
  switchport nonegotiate
 !
 interface FastEthernet0/11
  description UPLINK TO DSW1
  switchport trunk native vlan 88
- switchport trunk allowed vlan 20,30,77,88
+ switchport trunk allowed vlan 20,30,77
  switchport mode trunk
  switchport nonegotiate
 !
@@ -167,14 +168,22 @@ interface Vlan1
  no ip address
  shutdown
 !
+interface Vlan77
+ ip address 10.1.77.5 255.255.255.0
+!
+ip default-gateway 10.1.77.1
+!
 !
 !
 !
 line con 0
+ logging synchronous
 !
 line vty 0 4
+ logging synchronous
  login
 line vty 5 15
+ logging synchronous
  login
 !
 !

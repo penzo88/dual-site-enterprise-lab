@@ -72,14 +72,14 @@ interface FastEthernet0/9
 interface FastEthernet0/10
  description UPLINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 50,60,77,88
+ switchport trunk allowed vlan 50,60,77
  switchport mode trunk
  switchport nonegotiate
 !
 interface FastEthernet0/11
  description UPLINK TO DSW3
  switchport trunk native vlan 88
- switchport trunk allowed vlan 50,60,77,88
+ switchport trunk allowed vlan 50,60,77
  switchport mode trunk
  switchport nonegotiate
 !
@@ -168,14 +168,22 @@ interface Vlan1
  no ip address
  shutdown
 !
+interface Vlan77
+ ip address 10.2.77.5 255.255.255.0
+!
+ip default-gateway 10.2.77.1
+!
 !
 !
 !
 line con 0
+ logging synchronous
 !
 line vty 0 4
+ logging synchronous
  login
 line vty 5 15
+ logging synchronous
  login
 !
 !
