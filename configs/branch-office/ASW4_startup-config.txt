@@ -8,6 +8,7 @@ hostname ASW4
 !
 !
 !
+ip domain-name branch.local
 !
 !
 !
@@ -41,6 +42,7 @@ interface FastEthernet0/5
  switchport port-security
  switchport port-security mac-address sticky 
  switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0030.A35B.A975
  spanning-tree portfast
  spanning-tree bpduguard enable
 !
@@ -51,6 +53,7 @@ interface FastEthernet0/6
  switchport port-security
  switchport port-security mac-address sticky 
  switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0002.4AAB.9654
  spanning-tree portfast
  spanning-tree bpduguard enable
 !
@@ -106,6 +109,7 @@ interface FastEthernet0/15
  switchport port-security maximum 3
  switchport port-security mac-address sticky 
  switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0002.1764.2A24
  spanning-tree portfast
  spanning-tree bpduguard enable
 !

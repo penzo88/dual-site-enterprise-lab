@@ -25,6 +25,7 @@ no ipv6 cef
 !
 !
 !
+ip domain-name branch.local
 !
 !
 spanning-tree mode pvst
@@ -37,15 +38,24 @@ spanning-tree mode pvst
 interface Loopback0
  ip address 10.2.255.1 255.255.255.255
 !
+interface Tunnel0
+ ip address 172.16.0.2 255.255.255.252
+ mtu 1476
+ tunnel source Serial0/1/1
+ tunnel destination 203.0.113.2
+!
+!
 interface GigabitEthernet0/0/0
- description LINK TO DSW3
- ip address 10.2.250.1 255.255.255.252
+ description LINK TO DSW2
+ ip address 10.2.250.5 255.255.255.252
+ ip nat inside
  duplex auto
  speed auto
 !
 interface GigabitEthernet0/0/1
- description LINK TO DSW4
- ip address 10.2.250.5 255.255.255.252
+ description LINK TO DSW1
+ ip address 10.2.250.1 255.255.255.252
+ ip nat inside
  duplex auto
  speed auto
 !
@@ -63,16 +73,28 @@ interface Serial0/1/0
 interface Serial0/1/1
  description LINK TO ISP
  ip address 203.0.113.6 255.255.255.252
+ ip nat outside
 !
 interface Vlan1
  no ip address
  shutdown
 !
+router ospf 1
+ log-adjacency-changes
+ network 172.16.0.0 0.0.0.3 area 0
+ network 10.2.255.1 0.0.0.0 area 0
+ network 10.2.250.0 0.0.0.3 area 0
+ network 10.2.250.4 0.0.0.3 area 0
+!
+ip nat inside source list 1 interface Serial0/1/1 overload
 ip classless
+ip route 0.0.0.0 0.0.0.0 203.0.113.5 
 !
 ip flow-export version 9
 !
 !
+access-list 1 remark PERMIT ALL SUBNETS FROM BRANCH-OFFICE
+access-list 1 permit 10.2.0.0 0.0.255.255
 !
 !
 !

@@ -8,6 +8,8 @@ hostname ASW1
 !
 !
 !
+ip domain-name main.local
+ip name-server 10.1.30.10
 !
 !
 !
@@ -21,6 +23,7 @@ interface FastEthernet0/1
  switchport port-security
  switchport port-security mac-address sticky 
  switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0090.2BB6.EBE4
  spanning-tree portfast
  spanning-tree bpduguard enable
 !
@@ -107,6 +110,7 @@ interface FastEthernet0/15
  switchport port-security maximum 3
  switchport port-security mac-address sticky 
  switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0002.4AE7.A3DB
  spanning-tree portfast
  spanning-tree bpduguard enable
 !

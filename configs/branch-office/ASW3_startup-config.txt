@@ -8,6 +8,7 @@ hostname ASW3
 !
 !
 !
+ip domain-name branch.local
 !
 !
 !
@@ -31,6 +32,7 @@ interface FastEthernet0/2
  switchport port-security
  switchport port-security mac-address sticky 
  switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0060.7061.2B0B
  spanning-tree portfast
  spanning-tree bpduguard enable
 !

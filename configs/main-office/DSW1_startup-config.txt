@@ -25,6 +25,8 @@ ip routing
 !
 !
 !
+ip domain-name main.local
+ip name-server 10.1.30.10
 !
 !
 spanning-tree mode rapid-pvst
@@ -206,6 +208,7 @@ interface Vlan1
 interface Vlan10
  mac-address 0001.641c.7601
  ip address 10.1.10.2 255.255.255.0
+ ip helper-address 10.1.30.10
  standby 10 ip 10.1.10.1
  standby 10 priority 150
  standby 10 preempt
@@ -213,6 +216,7 @@ interface Vlan10
 interface Vlan20
  mac-address 0001.641c.7602
  ip address 10.1.20.2 255.255.255.0
+ ip helper-address 10.1.30.10
  standby 20 ip 10.1.20.1
  standby 20 priority 150
  standby 20 preempt
@@ -227,6 +231,7 @@ interface Vlan30
 interface Vlan60
  mac-address 0001.641c.7604
  ip address 10.1.60.2 255.255.255.0
+ ip helper-address 10.1.30.10
  standby 60 ip 10.1.60.1
  standby 60 priority 90
  standby 60 preempt
@@ -238,7 +243,18 @@ interface Vlan77
  standby 77 priority 90
  standby 77 preempt
 !
+router ospf 1
+ log-adjacency-changes
+ network 10.1.250.0 0.0.0.3 area 0
+ network 10.1.255.2 0.0.0.0 area 0
+ network 10.1.10.0 0.0.0.255 area 0
+ network 10.1.20.0 0.0.0.255 area 0
+ network 10.1.30.0 0.0.0.255 area 0
+ network 10.1.60.0 0.0.0.255 area 0
+ network 10.1.77.0 0.0.0.255 area 0
+!
 ip classless
+ip route 0.0.0.0 0.0.0.0 10.1.250.1 
 !
 ip flow-export version 9
 !

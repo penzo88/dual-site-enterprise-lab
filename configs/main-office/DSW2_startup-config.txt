@@ -25,6 +25,8 @@ ip routing
 !
 !
 !
+ip domain-name main.local
+ip name-server 10.1.30.10
 !
 !
 spanning-tree mode rapid-pvst
@@ -239,7 +241,18 @@ interface Vlan77
  standby 77 priority 150
  standby 77 preempt
 !
+router ospf 1
+ log-adjacency-changes
+ network 10.1.250.4 0.0.0.3 area 0
+ network 10.1.10.0 0.0.0.255 area 0
+ network 10.1.20.0 0.0.0.255 area 0
+ network 10.1.30.0 0.0.0.255 area 0
+ network 10.1.60.0 0.0.0.255 area 0
+ network 10.1.255.3 0.0.0.0 area 0
+ network 10.1.77.0 0.0.0.255 area 0
+!
 ip classless
+ip route 0.0.0.0 0.0.0.0 10.1.250.5 
 !
 ip flow-export version 9
 !

@@ -25,6 +25,8 @@ no ipv6 cef
 !
 !
 !
+ip domain-name main.local
+ip name-server 10.1.30.10
 !
 !
 spanning-tree mode pvst
@@ -37,15 +39,24 @@ spanning-tree mode pvst
 interface Loopback0
  ip address 10.1.255.1 255.255.255.255
 !
+interface Tunnel0
+ ip address 172.16.0.1 255.255.255.252
+ mtu 1476
+ tunnel source Serial0/1/0
+ tunnel destination 203.0.113.6
+!
+!
 interface GigabitEthernet0/0/0
  description LINK TO DSW2
  ip address 10.1.250.5 255.255.255.252
+ ip nat inside
  duplex auto
  speed auto
 !
 interface GigabitEthernet0/0/1
  description LINK TO DSW1
- ip address 10.1.250.2 255.255.255.252
+ ip address 10.1.250.1 255.255.255.252
+ ip nat inside
  duplex auto
  speed auto
 !
@@ -58,6 +69,7 @@ interface GigabitEthernet0/0/2
 interface Serial0/1/0
  description LINK TO ISP
  ip address 203.0.113.2 255.255.255.252
+ ip nat outside
  clock rate 2000000
 !
 interface Serial0/1/1
@@ -74,13 +86,17 @@ router ospf 1
  network 10.1.250.0 0.0.0.3 area 0
  network 10.1.250.4 0.0.0.3 area 0
  network 10.1.255.1 0.0.0.0 area 0
+ network 172.16.0.0 0.0.0.3 area 0
 !
+ip nat inside source list 1 interface Serial0/1/0 overload
 ip classless
-ip route 0.0.0.0 0.0.0.0 Serial0/1/0 
+ip route 0.0.0.0 0.0.0.0 203.0.113.1 
 !
 ip flow-export version 9
 !
 !
+access-list 1 remark PERMIT ALL SUBNETS FROM MAIN OFFICE
+access-list 1 permit 10.1.0.0 0.0.255.255
 !
 !
 !

@@ -25,6 +25,7 @@ ip routing
 !
 !
 !
+ip domain-name branch.local
 !
 !
 spanning-tree mode rapid-pvst
@@ -197,6 +198,7 @@ interface GigabitEthernet0/1
 interface GigabitEthernet0/2
  no switchport
  ip address 10.2.250.6 255.255.255.252
+ ip ospf 1 area 0
  duplex auto
  speed auto
 !
@@ -207,6 +209,7 @@ interface Vlan1
 interface Vlan40
  mac-address 0001.9745.2501
  ip address 10.2.40.3 255.255.255.0
+ ip helper-address 10.2.255.2
  standby 40 ip 10.2.40.1
  standby 40 priority 90
  standby 40 preempt
@@ -214,6 +217,7 @@ interface Vlan40
 interface Vlan50
  mac-address 0001.9745.2502
  ip address 10.2.50.3 255.255.255.0
+ ip helper-address 10.2.255.2
  standby 50 ip 10.2.50.1
  standby 50 priority 90
  standby 50 preempt
@@ -221,6 +225,7 @@ interface Vlan50
 interface Vlan60
  mac-address 0001.9745.2503
  ip address 10.2.60.3 255.255.255.0
+ ip helper-address 10.2.255.2
  standby 60 ip 10.2.60.1
  standby 60 priority 150
  standby 60 preempt
@@ -232,7 +237,16 @@ interface Vlan77
  standby 77 priority 150
  standby 77 preempt
 !
+router ospf 1
+ log-adjacency-changes
+ network 10.2.40.0 0.0.0.255 area 0
+ network 10.2.50.0 0.0.0.255 area 0
+ network 10.2.60.0 0.0.0.255 area 0
+ network 10.2.77.0 0.0.0.255 area 0
+ network 10.2.255.3 0.0.0.0 area 0
+!
 ip classless
+ip route 0.0.0.0 0.0.0.0 10.2.250.5 
 !
 ip flow-export version 9
 !

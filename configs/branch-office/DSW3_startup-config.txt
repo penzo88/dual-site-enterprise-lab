@@ -8,7 +8,22 @@ hostname DSW3
 !
 !
 !
+ip dhcp excluded-address 10.2.40.1 10.2.40.19
+ip dhcp excluded-address 10.2.50.1 10.2.50.19
+ip dhcp excluded-address 10.2.60.1 10.2.60.19
 !
+ip dhcp pool ENGINEERING-VLAN40-POOL
+ network 10.2.40.0 255.255.255.0
+ default-router 10.2.40.1
+ dns-server 10.2.40.1
+ip dhcp pool FINANCE-VLAN50-POOL
+ network 10.2.50.0 255.255.255.0
+ default-router 10.2.50.1
+ dns-server 10.2.50.1
+ip dhcp pool GUESTS-VLAN60-POOL
+ network 10.2.60.0 255.255.255.0
+ default-router 10.2.60.1
+ dns-server 10.2.60.1
 !
 !
 ip routing
@@ -25,6 +40,7 @@ ip routing
 !
 !
 !
+ip domain-name branch.local
 !
 !
 spanning-tree mode rapid-pvst
@@ -192,6 +208,7 @@ interface FastEthernet0/24
 interface GigabitEthernet0/1
  no switchport
  ip address 10.2.250.2 255.255.255.252
+ ip ospf 1 area 0
  duplex auto
  speed auto
 !
@@ -232,7 +249,16 @@ interface Vlan77
  standby 77 priority 90
  standby 77 preempt
 !
+router ospf 1
+ log-adjacency-changes
+ network 10.2.40.0 0.0.0.255 area 0
+ network 10.2.50.0 0.0.0.255 area 0
+ network 10.2.60.0 0.0.0.255 area 0
+ network 10.2.77.0 0.0.0.255 area 0
+ network 10.2.255.2 0.0.0.0 area 0
+!
 ip classless
+ip route 0.0.0.0 0.0.0.0 10.2.250.1 
 !
 ip flow-export version 9
 !
