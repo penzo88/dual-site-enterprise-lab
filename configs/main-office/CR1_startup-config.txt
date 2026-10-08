@@ -38,14 +38,14 @@ interface Loopback0
  ip address 10.1.255.1 255.255.255.255
 !
 interface GigabitEthernet0/0/0
- description LINK TO DSW1
- ip address 10.1.250.1 255.255.255.252
+ description LINK TO DSW2
+ ip address 10.1.250.5 255.255.255.252
  duplex auto
  speed auto
 !
 interface GigabitEthernet0/0/1
- description LINK TO DSW2
- ip address 10.1.250.5 255.255.255.252
+ description LINK TO DSW1
+ ip address 10.1.250.2 255.255.255.252
  duplex auto
  speed auto
 !
@@ -69,7 +69,14 @@ interface Vlan1
  no ip address
  shutdown
 !
+router ospf 1
+ log-adjacency-changes
+ network 10.1.250.0 0.0.0.3 area 0
+ network 10.1.250.4 0.0.0.3 area 0
+ network 10.1.255.1 0.0.0.0 area 0
+!
 ip classless
+ip route 0.0.0.0 0.0.0.0 Serial0/1/0 
 !
 ip flow-export version 9
 !
