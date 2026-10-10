@@ -15,15 +15,15 @@ ip dhcp excluded-address 10.2.60.1 10.2.60.19
 ip dhcp pool ENGINEERING-VLAN40-POOL
  network 10.2.40.0 255.255.255.0
  default-router 10.2.40.1
- dns-server 10.2.40.1
+ dns-server 10.1.30.10
 ip dhcp pool FINANCE-VLAN50-POOL
  network 10.2.50.0 255.255.255.0
  default-router 10.2.50.1
- dns-server 10.2.50.1
+ dns-server 10.1.30.10
 ip dhcp pool GUESTS-VLAN60-POOL
  network 10.2.60.0 255.255.255.0
  default-router 10.2.60.1
- dns-server 10.2.60.1
+ dns-server 10.1.30.10
 !
 !
 ip routing
@@ -41,6 +41,7 @@ ip routing
 !
 !
 ip domain-name branch.local
+ip name-server 10.1.30.10
 !
 !
 spanning-tree mode rapid-pvst
@@ -238,6 +239,7 @@ interface Vlan50
 interface Vlan60
  mac-address 0060.702b.3803
  ip address 10.2.60.2 255.255.255.0
+ ip access-group GUESTS-ISOLATION in
  standby 60 ip 10.2.60.1
  standby 60 priority 90
  standby 60 preempt
@@ -263,6 +265,27 @@ ip route 0.0.0.0 0.0.0.0 10.2.250.1
 ip flow-export version 9
 !
 !
+ip access-list standard SSH-MANAGEMENT-ONLY
+ permit 10.1.77.0 0.0.0.255
+ permit 10.2.77.0 0.0.0.255
+ deny any
+ip access-list extended GUESTS-ISOLATION
+ remark ALLOW DHCP REQUESTS
+ permit udp any eq bootpc any eq bootps
+ remark ALLOW DNS TO CENTRAL SERVER
+ permit udp 10.2.60.0 0.0.0.255 host 10.1.30.10 eq domain
+ permit tcp 10.2.60.0 0.0.0.255 host 10.1.30.10 eq domain
+ remark ISOLATE GUESTS FROM BRANCH OFFICE
+ deny ip 10.2.60.0 0.0.0.255 10.2.40.0 0.0.0.255
+ deny ip 10.2.60.0 0.0.0.255 10.2.50.0 0.0.0.255
+ deny ip 10.2.60.0 0.0.0.255 10.2.77.0 0.0.0.255
+ remark ISOLATE GUESTS FROM MAIN OFFICE
+ deny ip 10.2.60.0 0.0.0.255 10.1.10.0 0.0.0.255
+ deny ip 10.2.60.0 0.0.0.255 10.1.20.0 0.0.0.255
+ deny ip 10.2.60.0 0.0.0.255 10.1.30.0 0.0.0.255
+ deny ip 10.2.60.0 0.0.0.255 10.1.77.0 0.0.0.255
+ remark PERMIT OTHER TRAFFIC
+ permit ip 10.2.60.0 0.0.0.255 any
 !
 !
 !
@@ -275,11 +298,21 @@ line con 0
 line aux 0
 !
 line vty 0 4
+ access-class SSH-MANAGEMENT-ONLY in
  logging synchronous
  login
+ transport input ssh
+line vty 5 15
+ access-class SSH-MANAGEMENT-ONLY in
+ login
+ transport input ssh
 !
 !
 !
+ntp authentication-key 1 md5 08647C4F4D5D1247000F4D48 7
+ntp authenticate
+ntp trusted-key 1
+ntp server 10.1.30.10
 !
 end
 

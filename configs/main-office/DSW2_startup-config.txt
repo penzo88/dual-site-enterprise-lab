@@ -223,6 +223,7 @@ interface Vlan20
 interface Vlan30
  mac-address 0060.5c8c.c203
  ip address 10.1.30.3 255.255.255.0
+ ip access-group ACCESS-TO-SERVERS out
  standby 30 ip 10.1.30.1
  standby 30 priority 90
  standby 30 preempt
@@ -230,6 +231,7 @@ interface Vlan30
 interface Vlan60
  mac-address 0060.5c8c.c204
  ip address 10.1.60.3 255.255.255.0
+ ip access-group GUESTS-ISOLATION in
  standby 60 ip 10.1.60.1
  standby 60 priority 150
  standby 60 preempt
@@ -257,6 +259,45 @@ ip route 0.0.0.0 0.0.0.0 10.1.250.5
 ip flow-export version 9
 !
 !
+ip access-list standard SSH-MANAGEMENT-ONLY
+ permit 10.1.77.0 0.0.0.255
+ permit 10.2.77.0 0.0.0.255
+ deny any
+ip access-list extended GUESTS-ISOLATION
+ remark ALLOW DHCP REQUESTS
+ permit udp any eq bootpc any eq bootps
+ remark ALLOW DNS TO CENTRAL SERVER
+ permit udp 10.1.60.0 0.0.0.255 host 10.1.30.10 eq domain
+ permit tcp 10.1.60.0 0.0.0.255 host 10.1.30.10 eq domain
+ remark ISOLATE GUESTS FROM MAIN-OFFICE
+ deny ip 10.1.60.0 0.0.0.255 10.1.10.0 0.0.0.255
+ deny ip 10.1.60.0 0.0.0.255 10.1.20.0 0.0.0.255
+ deny ip 10.1.60.0 0.0.0.255 10.1.30.0 0.0.0.255
+ deny ip 10.1.60.0 0.0.0.255 10.1.77.0 0.0.0.255
+ remark ISOLATE GUESTS FROM BRANCH-OFFICE
+ deny ip 10.1.60.0 0.0.0.255 10.2.40.0 0.0.0.255
+ deny ip 10.1.60.0 0.0.0.255 10.2.50.0 0.0.0.255
+ deny ip 10.1.60.0 0.0.0.255 10.2.77.0 0.0.0.255
+ remark PERMIT OTHER TRAFFIC
+ permit ip 10.1.60.0 0.0.0.255 any
+ip access-list extended ACCESS-TO-SERVERS
+ remark MANAGEMENT AND IT FULL ACCESS
+ permit ip 10.1.77.0 0.0.0.255 10.1.30.0 0.0.0.255
+ permit ip 10.2.77.0 0.0.0.255 10.1.30.0 0.0.0.255
+ permit ip 10.1.10.0 0.0.0.255 10.1.30.0 0.0.0.255
+ remark DNS FOR EVERYONE
+ permit udp any host 10.1.30.10 eq domain
+ permit tcp any host 10.1.30.10 eq domain
+ remark DHCP FOR MAIN-OFFICE
+ permit udp 10.1.10.0 0.0.0.255 host 10.1.30.10 eq bootps
+ permit udp 10.1.20.0 0.0.0.255 host 10.1.30.10 eq bootps
+ permit udp 10.1.60.0 0.0.0.255 host 10.1.30.10 eq bootps
+ remark INTRANET FOR EVERY DEPARTMENT
+ permit tcp any host 10.1.30.10 eq www
+ permit tcp any host 10.1.30.10 eq 443
+ remark NTP FOR EVERYONE
+ permit udp 10.1.0.0 0.0.255.255 host 10.1.30.10 eq 123
+ permit udp 10.2.0.0 0.0.255.255 host 10.1.30.10 eq 123
 !
 !
 !
@@ -269,11 +310,21 @@ line con 0
 line aux 0
 !
 line vty 0 4
+ access-class SSH-MANAGEMENT-ONLY in
  logging synchronous
  login
+ transport input ssh
+line vty 5 15
+ access-class SSH-MANAGEMENT-ONLY in
+ login
+ transport input ssh
 !
 !
 !
+ntp authentication-key 1 md5 08647C4F4D5D1247000F4D48 7
+ntp authenticate
+ntp trusted-key 1
+ntp server 10.1.30.10 key 1
 !
 end
 
