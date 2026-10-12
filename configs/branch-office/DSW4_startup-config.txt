@@ -7,6 +7,8 @@ no service password-encryption
 hostname DSW4
 !
 !
+enable secret 5 $1$mERr$LVVpt54cx5/x6IxJA0M6F0
+!
 !
 !
 !
@@ -16,6 +18,8 @@ ip routing
 !
 !
 !
+username admin privilege 15 secret 5 $1$mERr$PbcqIbmuDE.yEIG7u4kb6/
+username johnDoe secret 5 $1$mERr$nXufIEw80DqfKWVQo3J4O.
 !
 !
 !
@@ -25,6 +29,8 @@ ip routing
 !
 !
 !
+!
+ip ssh version 2
 ip domain-name branch.local
 ip name-server 10.1.30.10
 !
@@ -282,17 +288,18 @@ ip access-list extended GUESTS-ISOLATION
 !
 line con 0
  logging synchronous
+ login local
 !
 line aux 0
 !
 line vty 0 4
  access-class SSH-MANAGEMENT-ONLY in
  logging synchronous
- login
+ login local
  transport input ssh
 line vty 5 15
  access-class SSH-MANAGEMENT-ONLY in
- login
+ login local
  transport input ssh
 !
 !

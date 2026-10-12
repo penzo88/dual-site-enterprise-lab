@@ -6,10 +6,16 @@ no service password-encryption
 !
 hostname ASW1
 !
+enable secret 5 $1$mERr$LVVpt54cx5/x6IxJA0M6F0
 !
 !
+!
+ip ssh version 2
 ip domain-name main.local
 ip name-server 10.1.30.10
+!
+username admin secret 5 $1$mERr$PbcqIbmuDE.yEIG7u4kb6/
+username johnDoe secret 5 $1$mERr$nXufIEw80DqfKWVQo3J4O.
 !
 !
 !
@@ -160,9 +166,14 @@ interface FastEthernet0/24
  shutdown
 !
 interface GigabitEthernet0/1
- switchport access vlan 99
+ description LINK TO VLAN77-MANAGEMENT
+ switchport access vlan 77
  switchport mode access
- shutdown
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky 0050.0F17.70EC
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface GigabitEthernet0/2
  switchport access vlan 99
@@ -181,18 +192,30 @@ ip default-gateway 10.1.77.1
 !
 !
 !
+ip access-list standard SSH-MANAGEMENT-ONLY
+ permit 10.1.77.0 0.0.0.255
+ permit 10.2.77.0 0.0.0.255
+ deny any
 line con 0
  logging synchronous
+ login local
 !
 line vty 0 4
+ access-class SSH-MANAGEMENT-ONLY in
  logging synchronous
- login
+ login local
+ transport input ssh
 line vty 5 15
+ access-class SSH-MANAGEMENT-ONLY in
  logging synchronous
- login
+ login local
+ transport input ssh
 !
 !
 !
+ntp authenticate
+ntp trusted-key 1
+ntp server 10.1.30.10 key 1
 !
 end
 
