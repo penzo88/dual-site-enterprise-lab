@@ -118,8 +118,8 @@
 
 **Commands:**
 
-- `show spanning-tree active`
-- `show spanning-tree summary`
+`show spanning-tree active`  
+`show spanning-tree summary`
 
 **Expected:**
 
@@ -136,8 +136,8 @@
 
 **Commands:**
 
-- `show spanning-tree active`
-- `show spanning-tree summary`
+`show spanning-tree active`  
+`show spanning-tree summary`
 
 **Expected:**
 
