@@ -8,7 +8,7 @@ hostname CR1
 !
 !
 !
-enable secret 5 $1$mERr$LVVpt54cx5/x6IxJA0M6F0
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
 !
 !
 !
@@ -20,8 +20,8 @@ no ipv6 cef
 !
 !
 !
-username admin privilege 15 secret 5 $1$mERr$PbcqIbmuDE.yEIG7u4kb6/
-username johnDoe secret 5 $1$mERr$nXufIEw80DqfKWVQo3J4O.
+username admin privilege 15 secret 5 $1$mERr$V3AzF/pAhvRvjIsUimrC8.
+username user1 secret 5 $1$mERr$Bok4KDfVutXOJolNq009M/
 !
 !
 !

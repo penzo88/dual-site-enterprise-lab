@@ -7,7 +7,7 @@ no service password-encryption
 hostname DSW3
 !
 !
-enable secret 5 $1$mERr$LVVpt54cx5/x6IxJA0M6F0
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
 !
 !
 ip dhcp excluded-address 10.2.40.1 10.2.40.19
@@ -33,8 +33,8 @@ ip routing
 !
 !
 !
-username admin privilege 15 secret 5 $1$mERr$PbcqIbmuDE.yEIG7u4kb6/
-username johnDoe secret 5 $1$mERr$nXufIEw80DqfKWVQo3J4O.
+username admin privilege 15 secret 5 $1$mERr$V3AzF/pAhvRvjIsUimrC8.
+username user1 secret 5 $1$mERr$Bok4KDfVutXOJolNq009M/
 !
 !
 !
@@ -65,7 +65,7 @@ interface Loopback0
 interface Port-channel1
  description PORT-CHANNEL 1 LINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,50,60,77
+ switchport trunk allowed vlan 50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
@@ -179,7 +179,7 @@ interface FastEthernet0/20
 interface FastEthernet0/21
  description ETHERCHANNEL LINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,50,60,77
+ switchport trunk allowed vlan 50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
@@ -188,7 +188,7 @@ interface FastEthernet0/21
 interface FastEthernet0/22
  description ETHERCHANNEL LINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,50,60,77
+ switchport trunk allowed vlan 50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
@@ -197,7 +197,7 @@ interface FastEthernet0/22
 interface FastEthernet0/23
  description ETHERCHANNEL LINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,50,60,77
+ switchport trunk allowed vlan 50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate
@@ -206,7 +206,7 @@ interface FastEthernet0/23
 interface FastEthernet0/24
  description ETHERCHANNEL LINK TO DSW4
  switchport trunk native vlan 88
- switchport trunk allowed vlan 40,50,60,77
+ switchport trunk allowed vlan 50,60,77
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport nonegotiate

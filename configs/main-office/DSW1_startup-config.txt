@@ -7,7 +7,7 @@ no service password-encryption
 hostname DSW1
 !
 !
-enable secret 5 $1$mERr$LVVpt54cx5/x6IxJA0M6F0
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
 !
 !
 !
@@ -18,8 +18,8 @@ ip routing
 !
 !
 !
-username admin privilege 15 secret 5 $1$mERr$PbcqIbmuDE.yEIG7u4kb6/
-username johnDoe secret 5 $1$mERr$nXufIEw80DqfKWVQo3J4O.
+username admin privilege 15 secret 5 $1$mERr$V3AzF/pAhvRvjIsUimrC8.
+username user1 secret 5 $1$mERr$Bok4KDfVutXOJolNq009M/
 !
 !
 !
@@ -288,6 +288,7 @@ ip access-list extended GUESTS-ISOLATION
  deny ip 10.1.60.0 0.0.0.255 10.2.77.0 0.0.0.255
  remark PERMIT OTHER TRAFFIC
  permit ip 10.1.60.0 0.0.0.255 any
+ deny ip any any
 ip access-list extended ACCESS-TO-SERVERS
  remark MANAGEMENT AND IT FULL ACCESS
  permit ip 10.1.77.0 0.0.0.255 10.1.30.0 0.0.0.255
@@ -306,6 +307,15 @@ ip access-list extended ACCESS-TO-SERVERS
  remark NTP FOR EVERYONE
  permit udp 10.1.0.0 0.0.255.255 host 10.1.30.10 eq 123
  permit udp 10.2.0.0 0.0.255.255 host 10.1.30.10 eq 123
+ remark TFTP FOR EVERYONE
+ permit udp 172.16.0.0 0.0.0.3 host 10.1.30.10 eq 123
+ permit udp 10.1.0.0 0.0.255.255 host 10.1.30.11 eq tftp
+ permit udp 10.1.0.0 0.0.255.255 host 10.1.30.11 gt 1023
+ permit udp 10.2.0.0 0.0.255.255 host 10.1.30.11 eq tftp
+ permit udp 10.2.0.0 0.0.255.255 host 10.1.30.11 gt 1023
+ permit udp 172.16.0.0 0.0.0.3 host 10.1.30.11 eq tftp
+ permit udp 172.16.0.0 0.0.0.3 host 10.1.30.11 gt 1023
+ deny ip any any
 !
 !
 !
