@@ -86,9 +86,9 @@ Once DSW1 went offline, DSW2 took over as the active gateway for VLANs 10 and 20
 
 Looking at DSW2's running configuration, I found that its VLAN 10, VLAN 20 and VLAN 60 interfaces had no `ip helper-address` configured.
 
-**Cause:** HSRP gives you first-hop gateway redundancy, but it doesn't copy DHCP relay settings between switches. DSW1 was set up to relay DHCP requests to the central server at 10.1.30.10, and DSW2 had nothing equivalent.
+**Cause:** HSRP gives you first-hop gateway redundancy, but it doesn't copy DHCP relay settings between switches. DSW1 was set up to relay DHCP requests to the central server at 10.1.30.10, and DSW2 wasn't equally configured.
 
-So when DSW1 dropped out, DSW2 kept providing the virtual default gateways, but the DHCP broadcasts it received were never forwarded to the server. HSRP was working correctly, yet DHCP was broken.
+So when DSW1 failed, DSW2 kept providing the virtual default gateways, but the DHCP broadcasts it received were never forwarded to the DHCP server. HSRP was working correctly, yet DHCP was broken.
 
 **Fix:** I configured the same relay address on DSW2 that DSW1 already had:
 
@@ -108,56 +108,4 @@ interface Vlan60
 ![PC3-VLAN20-HR successful DHCP lease](../images/Troubleshooting/PC3-VLAN20-HR-successfulDHCP.png)
 ![PC2-VLAN10-IT successful DHCP lease](../images/Troubleshooting/PC2-VLAN10-HR-successfulDHCP.png)
 
-## 4 - Inconsistent connectivity for VLAN40-ENGINEERING (branch office, deliberate fault-injection test)
 
-**Symptom:** Users in VLAN40-ENGINEERING at the branch office had intermittent connectivity to internal resources and simulated external services. Some requests timed out, while a retry to the same destination might work. The network looked operational, but applications behaved unpredictably.
-
-![PC4-VLAN40-ENGINEERING failed browsing to server attempt](../images/Troubleshooting/PC4-VLAN40-ENGINEERING-failedBrowsingServer.png)
-![PC4-VLAN40-ENGINEERING successful browsing to server attempt](../images/Troubleshooting/PC4-VLAN40-ENGINEERING-successfulBrowsingServer.png)
-![PC4-VLAN40-ENGINEERING failed ping to main office tunnel endpoint](../images/Troubleshooting/PC4-VLAN40-ENGINEERING-successfulBrowsingServer.png)
-
-**Diagnosis:** First I confirmed that the affected client could reach its default gateway. It responded, so local connectivity was at least partly working.
-
-Then I tested the branch distribution layer, the simulated ISP and the main-office GRE tunnel endpoint:
-
-```
-ping 10.2.250.1
-ping 203.0.113.100
-ping 172.16.0.1
-```
-
-These tests showed whether the problem was confined to the client's local network or also affected routed traffic. Successful pings couldn't rule out an intermittent Layer 2 forwarding issue, though, so I moved on to the branch distribution switches, DSW3 and DSW4, and ran:
-
-```
-show interfaces trunk
-show etherchannel summary
-show interfaces port-channel 1
-show spanning-tree vlan 40
-```
-
-The EtherChannel between DSW3 and DSW4 was up. Comparing the two trunk configurations, however, VLAN40 was missing from the allowed VLAN list on DSW3's side of Port-channel 1, while DSW4 still allowed it. The spanning-tree output showed DSW3 as the root bridge for VLAN40.
-
-I then switched to Packet Tracer Simulation Mode, filtered for ARP and ICMP, and traced packets between PC4 and remote destinations. Some traffic reached its destination, but return traffic was intermittently lost whenever the forwarding path needed to go between DSW4 and DSW3. That path ran into the inconsistent VLAN40 trunk configuration, and ARP resolution failed when the required Layer 2 path wasn't available. Simulation Mode also showed STP blocking the relevant path for VLAN40, which stopped the traffic from crossing Port-channel 1.
-
-This explained why the client could ping its gateway and still have flaky access to remote resources: reaching the gateway doesn't prove that every redundant Layer 2 path is configured correctly.
-
-**Cause:** In this fault-injection test, I removed VLAN40 from the allowed VLAN list on DSW3's side of the DSW3-DSW4 EtherChannel, leaving the trunk configuration inconsistent between the two distribution switches.
-
-The EtherChannel stayed up, but VLAN40 wasn't consistently available across the redundant Layer 2 topology. The combination of the trunk mismatch and the spanning-tree forwarding topology broke the Layer 2 connectivity that ARP resolution and packet delivery depend on. Whether a connection worked or timed out came down to which forwarding path it happened to take.
-
-**Fix:** I added VLAN40 back to the allowed list on DSW3's Port-channel 1:
-
-```
-switchport trunk allowed vlan add 40
-```
-
-I then checked the trunk configuration on both distribution switches and confirmed VLAN40 was allowed across the EtherChannel at both ends.
-
-**Proof:** I repeated the connectivity tests from PC4, and communication with the default gateway, the main-office tunnel endpoint and remote resources was now consistent.
-
-![PC4-VLAN40-ENGINEERING successful pings (1)](../images/Troubleshooting/PC4-VLAN40-ENGINEERING-successfulPings1.png)
-![PC4-VLAN40-ENGINEERING successful pings (2)](../images/Troubleshooting/PC4-VLAN40-ENGINEERINGsuccessfulPings2.png)
-
-The EtherChannel stayed up throughout, VLAN40 was permitted on both ends of the trunk, and the previously affected resources were reachable again.
-
-**Takeaway:** A working EtherChannel doesn't guarantee correct forwarding for every VLAN. Trunk settings need to match on both ends of a link, and redundant Layer 2 paths should be checked alongside STP when you're chasing intermittent connectivity.

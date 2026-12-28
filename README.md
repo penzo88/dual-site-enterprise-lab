@@ -12,27 +12,28 @@ I built the lab in phases and tracked it with Git. That gave me clean backups an
 
 **Layer 2 design and security**
 
-- Segmenting the network into VLANs and using 802.1Q trunks to keep departments isolated
-- Hardening access ports with port security, BPDU Guard and shutting down unused ports (parked in a blackhole VLAN)
-- Securing device management with encrypted passwords and SSH instead of Telnet
+- Segmenting the network into different VLANs to create separated broadcast domains
+- Hardening access ports with port security, BPDU Guard, and shutting down unused switchports (parked in a blackhole VLAN)
+- Securing in-bound management of devices with the local database authentication method, access to priviledged-EXEC mode using an encrypted secret, and out-of-bound management with SSHv2 exclusively
 
 **Redundancy and high availability**
 
 - Per-VLAN root bridges with Rapid PVST+ for load balancing and fast convergence
 - Layer 2 EtherChannel (LACP) between the distribution switches to remove single points of failure
-- HSRP for first-hop gateway redundancy, with the active gateway for each VLAN matched to its STP root bridge so traffic doesn't take needless detours over the distribution links
+- HSRP for first-hop gateway redundancy, with the active gateway for each VLAN matched to its respective STP root bridge so traffic doesn't take needless detours over the distribution links
 
 **IP addressing and network services**
 
 - A scalable addressing scheme using VLSM, with room left for growth
-- DHCP, DNS, NTP and TFTP (for config backups), with the servers in the main office and the branch reaching them across the tunnel
-- Two different DHCP approaches on purpose, for practice: a dedicated server in the main office, and the distribution switch DSW3 acting as the DHCP server in the branch
+- DHCP, DNS, NTP and TFTP (for config backups), with the servers in the main office and the branch office reaching services across the GRE tunnel
+- For practice, two different DHCP approaches on purpose: a dedicated DHCP server in the main office, and distribution switch DSW3 acting as the DHCP server for the branch office
 
 **Routing and connectivity**
 
 - Inter-VLAN routing through SVIs
 - Single-area OSPF, extended between sites through a GRE tunnel between the core routers
-- NAT (PAT) for internet access, and ACLs to control who can reach what
+- NAT (PAT) for internet access 
+- ACLs to control out-of-bound management access, access to services (DNS, TFTP, HTTP/HTTPS, DHCP and NTP) and blocking Guests (VLAN60) from accessing business traffic
 
 ## Phases and documentation
 
@@ -80,9 +81,9 @@ Both sites also use VLAN 88 as the native VLAN and VLAN 99 (BLACKHOLE) for unuse
 
 **Security policies**
 
-- `ACCESS-TO-SERVERS` limits what can reach the server VLAN (management, IT and branch traffic, plus DNS, DHCP, HTTP/HTTPS, NTP and TFTP)
+- `ACCESS-TO-SERVERS` limits what can reach the server VLAN (management, IT and branch traffic, DNS, DHCP, HTTP/HTTPS, NTP and TFTP)
 - `GUESTS-ISOLATION` keeps guests away from every internal VLAN at both sites while still allowing DHCP, DNS and internet access
-- `SSH-MANAGEMENT-ONLY` restricts SSH access to the management VLANs
+- `SSH-MANAGEMENT-ONLY` restricts SSHv2 access to the management VLAN
 
 ## Lab credentials
 
@@ -167,12 +168,11 @@ SSH access is restricted by the `SSH-MANAGEMENT-ONLY` ACL, so connect from a dev
 
 ## What I learned from breaking it
 
-The troubleshooting log covers four problems, two of which I injected on purpose to see how the network would behave. The main lessons:
+The troubleshooting section covers four problems, two of which I injected on purpose to see how the network would behave. The main lessons:
 
-- **ACLs and TFTP:** TFTP starts on UDP 69 but moves the data over high ports, so an ACL that only permits port 69 lets the first packet through and drops the rest.
+- **ACLs and TFTP:** TFTP starts on UDP 69 but moves the data over higher ports, so an ACL that only permits port 69 lets the first packet through and drops the rest.
 - **ACLs and device-sourced traffic:** a router's own traffic (CR2's NTP) used the tunnel address as its source, not a local interface address, so it needs its own permit entry.
 - **HSRP and DHCP:** HSRP gives you gateway redundancy, but it doesn't mirror every setting between the two switches. To prove the point, I deliberately left `ip helper-address` off DSW2. Everything looked healthy while DSW1 was up, but when DSW1 failed, DSW2 took over as the gateway and couldn't relay DHCP requests. Redundancy only works if both devices are configured identically.
-- **EtherChannel and trunks:** a working EtherChannel doesn't mean every VLAN is being forwarded across it. A VLAN missing from one end of the trunk caused intermittent connectivity that was hard to spot.
 
 ## Tools
 

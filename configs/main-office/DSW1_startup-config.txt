@@ -253,6 +253,8 @@ interface Vlan77
 !
 router ospf 1
  log-adjacency-changes
+ passive-interface FastEthernet0/10
+ passive-interface FastEthernet0/11
  network 10.1.250.0 0.0.0.3 area 0
  network 10.1.255.2 0.0.0.0 area 0
  network 10.1.10.0 0.0.0.255 area 0
