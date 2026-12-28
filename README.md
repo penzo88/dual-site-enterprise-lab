@@ -6,7 +6,7 @@ I built the lab in phases and tracked it with Git. That gave me clean backups an
 
 ## Network topology
 
-![Dual-site enterprise topology](images/topology.png)
+![Dual-site enterprise topology](images/Topology.png)
 
 ## What this lab covers
 
