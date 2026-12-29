@@ -122,7 +122,9 @@ DNS service record table (Services > DNS)
 **Results:**
 
 ![PC1-VLAN10-IT nslookup](../images/IPServices/PC1-VLAN10-IT-nslookup.png)
+
 ![PC1-VLAN10-IT ping to main office by FQDN](../images/IPServices/PC1-VLAN10-IT-pingMainOffice.png)
+
 ![PC1-VLAN10-IT ping to branch office by FQDN](../images/IPServices/PC1-VLAN10-IT-pingBranchOffice.png)
 
 **Device:** PC7-VLAN50-FINANCE (branch office)
@@ -142,7 +144,9 @@ DNS service record table (Services > DNS)
 **Results:**
 
 ![PC7-VLAN50-FINANCE DNS configuration](../images/IPServices/PC7-VLAN50-FINANCE-ipconfig.png)
+
 ![PC7-VLAN50-FINANCE nslookup](../images/IPServices/PC7-VLAN50-FINANCE-nslookup.png)
+
 ![PC7-VLAN50-FINANCE ping to main office by FQDN](../images/IPServices/PC7-VLAN50-FINANCE-pingMainOffice.png)
 
 ### 3.3 - NTP

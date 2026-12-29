@@ -309,8 +309,8 @@ ip access-list extended ACCESS-TO-SERVERS
  remark NTP FOR EVERYONE
  permit udp 10.1.0.0 0.0.255.255 host 10.1.30.10 eq 123
  permit udp 10.2.0.0 0.0.255.255 host 10.1.30.10 eq 123
- remark TFTP FOR EVERYONE
  permit udp 172.16.0.0 0.0.0.3 host 10.1.30.10 eq 123
+ remark TFTP FOR EVERYONE
  permit udp 10.1.0.0 0.0.255.255 host 10.1.30.11 eq tftp
  permit udp 10.1.0.0 0.0.255.255 host 10.1.30.11 gt 1023
  permit udp 10.2.0.0 0.0.255.255 host 10.1.30.11 eq tftp

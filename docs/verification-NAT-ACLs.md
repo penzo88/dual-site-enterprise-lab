@@ -100,12 +100,26 @@
 
 **Expected:**
 
-- The ping to the server is successful, matching the permit for VLAN10-IT
-- The name resolves, matching the DNS permit
+- The ping to the server is successful, matching the ACE 30 for VLAN10-IT
+- The name resolves; ACE 30 permits all IP traffic from VLAN10-IT, including DNS, and since ACEs are processed in sequential order, the query matches there first. ACEs 40 and 50, which allow DNS for everyone, therefore only apply to traffic not already matched by an earlier entry
 
 **Results:**
 
 ![PC1-VLAN10-IT permitted traffic](../images/NATandACLs/PC1-VLAN10-IT-permitted.png)
+
+**Device:** PC3-VLAN20-HR (main office, permitted test)
+
+**Commands:**
+
+`ping cr2.branch.local`
+
+**Expected:**
+
+- The name resolves and the ping is successful; ACE 40 permits DNS for everyone and is the first matching rule that the ACL encounters when the source is outside VLAN77-MANAGEMENT or VLAN10-IT
+
+**Results:**
+
+![PC3-VLAN20-HR permitted traffic](../images/NATandACLs/PC3-VLAN20-HR-permitted.png)
 
 **Device:** PC3-VLAN20-HR (main office, denied test)
 
@@ -143,9 +157,9 @@
 
 **Expected:**
 
-- The counter on the permit line for VLAN10-IT increases after the ping from PC1-VLAN10-IT
+- The counter on the permit line for VLAN10-IT increases after the ping and nslookup from PC1-VLAN10-IT
 - The counter on the final `deny ip any any` line increases after the denied ping from PC3-VLAN20-HR
-- The counter on the DNS permit line increases after the name lookup from PC1-VLAN10-IT
+- The counter on the DNS permit line increases after the ping by FQDN from PC3-VLAN20-IT
 - The counter on the TFTP permit line for the branch office increases after the backup from DSW3
 - The counters on the NTP permit lines increase for the main office, branch office and tunnel subnets
 - NTP packets from ASW3 and ASW4 match the permit line for 10.2.77.0/24, since the VLAN77-MANAGEMENT SVI is their only routed interface and is used as the packet source

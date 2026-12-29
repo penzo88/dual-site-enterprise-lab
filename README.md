@@ -14,7 +14,7 @@ I built the lab in phases and tracked it with Git. That gave me clean backups an
 
 - Segmenting the network into different VLANs to create separated broadcast domains
 - Hardening access ports with port security, BPDU Guard, and shutting down unused switchports (parked in a blackhole VLAN)
-- Securing in-bound management of devices with the local database authentication method, access to priviledged-EXEC mode using an encrypted secret, and out-of-bound management with SSHv2 exclusively
+- Securing in-bound management of devices with the local database authentication method, access to priviledge-EXEC mode using an encrypted secret, and out-of-bound management with SSHv2 exclusively
 
 **Redundancy and high availability**
 
@@ -81,9 +81,9 @@ Both sites also use VLAN 88 as the native VLAN and VLAN 99 (BLACKHOLE) for unuse
 
 **Security policies**
 
-- `ACCESS-TO-SERVERS` limits what can reach the server VLAN (management, IT and branch traffic, DNS, DHCP, HTTP/HTTPS, NTP and TFTP)
-- `GUESTS-ISOLATION` keeps guests away from every internal VLAN at both sites while still allowing DHCP, DNS and internet access
-- `SSH-MANAGEMENT-ONLY` restricts SSHv2 access to the management VLAN
+- `ACCESS-TO-SERVERS` limits what devices can reach the server VLAN (management, IT and branch traffic, DNS, DHCP, HTTP/HTTPS, NTP and TFTP). I applied this ACL on SVI interface for VLAN30 **outbound** so to filter traffic that is routed towards VLAN30 devices.
+- `GUESTS-ISOLATION` keeps guests away from every other internal VLAN at both sites while still allowing DHCP, DNS and internet access. I applied this ACL on SVI interface for VLAN60 **inbound** so to keep it as close to the source as possible, filtering traffic originating from VLAN60.
+- `SSH-MANAGEMENT-ONLY` restricts SSHv2 access to the management VLAN. I applied this ACL **inbound** on all vty lines for each access, distribution and core networking node to provide secure remote management.
 
 ## Lab credentials
 
@@ -168,11 +168,11 @@ SSH access is restricted by the `SSH-MANAGEMENT-ONLY` ACL, so connect from a dev
 
 ## What I learned from breaking it
 
-The troubleshooting section covers four problems, two of which I injected on purpose to see how the network would behave. The main lessons:
+The troubleshooting section covers three encountered issues, one of which I injected on purpose to see how the network would behave. The main lessons:
 
 - **ACLs and TFTP:** TFTP starts on UDP 69 but moves the data over higher ports, so an ACL that only permits port 69 lets the first packet through and drops the rest.
 - **ACLs and device-sourced traffic:** a router's own traffic (CR2's NTP) used the tunnel address as its source, not a local interface address, so it needs its own permit entry.
-- **HSRP and DHCP:** HSRP gives you gateway redundancy, but it doesn't mirror every setting between the two switches. To prove the point, I deliberately left `ip helper-address` off DSW2. Everything looked healthy while DSW1 was up, but when DSW1 failed, DSW2 took over as the gateway and couldn't relay DHCP requests. Redundancy only works if both devices are configured identically.
+- **HSRP and DHCP:** While HSRP provides IP gateway and MAC redundancy, it doesn't synchronise configuration between switches, therefore, I deliberately left `ip helper-address` off DSW2. When I caused DSW1 to fail, new clients requiring IP addressing via DHCP would not obtain a valid address. Redundancy requires more than redundant hardware and network paths. It also depends on consistent configuration, correct protocol operation, and ensuring that all services and supporting functions remain available during a failover.
 
 ## Tools
 
